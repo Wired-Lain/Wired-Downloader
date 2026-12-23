@@ -5,7 +5,7 @@
   <br /><br />
 
   <a href="https://github.com/Wired-Lain/Wired-Downloader/releases/latest"><img src="https://img.shields.io/badge/Release-v1.1.0-ff477e?style=for-the-badge&labelColor=0c0d10" alt="Release v1.1.0" /></a>
-  <a href="https://github.com/Wired-Lain/Wired-Downloader/releases"><img src="https://img.shields.io/github/downloads/Wired-Lain/Wired-Downloader/total?style=for-the-badge&label=Downloads&labelColor=0c0d10&color=ff9248&cacheSeconds=300" alt="Total Downloads" /></a>
+  <a href="https://github.com/Wired-Lain/Wired-Downloader/releases"><img src="https://img.shields.io/github/downloads/Wired-Lain/Wired-Downloader/total?style=for-the-badge&label=Downloads&labelColor=0c0d10&color=ff9248&cacheSeconds=300&v=v1.1.0" alt="Total Downloads" /></a>
   <img src="https://img.shields.io/badge/Windows_10_%2F_11-64--bit-ff6b6b?style=for-the-badge&logo=windows&logoColor=white&labelColor=0c0d10" alt="Windows 10/11 64-bit" />
 
   <p><strong>YouTube video &amp; audio downloader with 8K/4K HDR selection, lossless audio extraction, playlist queuing, 15 Wired themes, and in-app updates.</strong></p>
