@@ -18,6 +18,7 @@
     "productName": "Wired Downloader",
     "files": [
       "**/*",
+      "!docs/**",
       "!wired_downloader.py",
       "!tests/**",
       "!bin/**",
