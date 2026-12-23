@@ -96,16 +96,6 @@ Matches the **Wired Music** color ecosystem out of the box—**Wired Neon** (def
 
 <br />
 
-# Build from Source
-
-```bash
-git clone https://github.com/Wired-Lain/Wired-Downloader.git
-cd Wired-Downloader
-npm install
-npm start
-```
-<br />
-
 <div align="center">
   <a href="#download">Download</a>
   &nbsp;•&nbsp;
