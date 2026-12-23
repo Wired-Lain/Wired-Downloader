@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' https: http: data:; style-src 'self' 'unsafe-inline'; script-src 'self';"
+    />
+    <title>Wired Downloader</title>
+    <style id="wd-theme-style"></style>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- Single Unified Top Command Bar -->
+    <header id="wd-titlebar">
+      <div class="wd-tb-left">
+        <div class="wd-tb-brand">
+          <img id="wd-tb-logo" class="wd-tb-logo" alt="Wired Downloader" />
+          <span class="wd-tb-title">Wired Downloader</span>
+        </div>
+      </div>
+
+      <nav class="wd-top-nav" aria-label="Workspace">
+        <button class="wd-top-tab active" data-view="downloader" type="button">
+          <svg viewBox="0 0 24 24" width="15" height="15" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>Download</span>
+        </button>
+        <button class="wd-top-tab" data-view="queue" type="button">
+          <svg viewBox="0 0 24 24" width="15" height="15" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="8" y1="6" x2="21" y2="6"/>
+            <line x1="8" y1="12" x2="21" y2="12"/>
+            <line x1="8" y1="18" x2="21" y2="18"/>
+            <line x1="3" y1="6" x2="3.01" y2="6"/>
+            <line x1="3" y1="12" x2="3.01" y2="12"/>
+            <line x1="3" y1="18" x2="3.01" y2="18"/>
+          </svg>
+          <span>Queue</span>
+          <span id="wd-nav-queue-badge" class="wd-tab-badge" hidden></span>
+        </button>
+        <button class="wd-top-tab" data-view="history" type="button">
+          <svg viewBox="0 0 24 24" width="15" height="15" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <polyline points="12 7 12 12 15.5 14"/>
+          </svg>
+          <span>History</span>
+          <span id="wd-nav-history-badge" class="wd-tab-badge muted" hidden></span>
+        </button>
+      </nav>
+
+      <div class="wd-tb-right">
+        <button id="wd-tb-themes" class="wd-tb-btn wd-tb-accent-btn" data-view="themes" type="button" title="Themes">
+          <svg viewBox="0 0 24 24" width="16" height="16" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/>
+            <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+            <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+            <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+            <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+          </svg>
+        </button>
+        <button id="wd-tb-settings" class="wd-tb-btn" data-view="settings" type="button" title="Settings">
+          <svg viewBox="0 0 24 24" width="16" height="16" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span id="wd-settings-warn-dot" class="wd-warn-dot" hidden></span>
+        </button>
+        <div class="wd-tb-divider"></div>
+        <button id="wd-tb-min" class="wd-tb-btn wd-tb-win" type="button" title="Minimize">
+          <svg viewBox="0 0 24 24" width="16" height="16" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <button id="wd-tb-max" class="wd-tb-btn wd-tb-win" type="button" title="Maximize">
+          <svg id="wd-tb-max-icon" viewBox="0 0 24 24" width="16" height="16" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+        </button>
+        <button id="wd-tb-close" class="wd-tb-btn wd-tb-win wd-tb-close" type="button" title="Close">
+          <svg viewBox="0 0 24 24" width="16" height="16" stroke-width="1.8" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="wd-main">
+      <div id="wd-view-container"></div>
+    </main>
+
+    <div id="wd-toast-container"></div>
+    <script src="app.js"></script>
+  </body>
+</html>

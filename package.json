@@ -1,0 +1,57 @@
+{
+  "name": "wired-downloader",
+  "version": "1.0.0",
+  "description": "Fully featured YouTube video & audio downloader with Wired branding",
+  "main": "main.js",
+  "author": "wired-lain",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/core.test.js",
+    "dist": "electron-builder --win nsis --publish never"
+  },
+  "devDependencies": {
+    "electron": "^41.1.0",
+    "electron-builder": "^26.8.1"
+  },
+  "build": {
+    "appId": "com.wireddownloader.app",
+    "productName": "Wired Downloader",
+    "files": [
+      "**/*",
+      "!wired_downloader.py",
+      "!tests/**",
+      "!bin/**",
+      "!ffmpeg/**"
+    ],
+    "extraResources": [
+      {
+        "from": "bin",
+        "to": "bin",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "ffmpeg/bin",
+        "to": "ffmpeg/bin",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico",
+      "forceCodeSigning": false
+    },
+    "directories": {
+      "output": "dist"
+    },
+    "nsis": {
+      "artifactName": "Wired-Downloader-Setup.exe",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    }
+  }
+}
