@@ -29,14 +29,15 @@
         "from": "bin",
         "to": "bin",
         "filter": [
-          "**/*"
+          "yt-dlp.exe"
         ]
       },
       {
         "from": "ffmpeg/bin",
         "to": "ffmpeg/bin",
         "filter": [
-          "**/*"
+          "ffmpeg.exe",
+          "ffprobe.exe"
         ]
       }
     ],

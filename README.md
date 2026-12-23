@@ -4,11 +4,11 @@
 
   <br /><br />
 
-  <img src="https://img.shields.io/badge/Version-v1.0.0-ff477e?style=for-the-badge&labelColor=0c0d10" alt="Version v1.0.0" />
+  <a href="https://github.com/Wired-Lain/Wired-Downloader/releases/latest"><img src="https://img.shields.io/badge/Release-v1.0.0-ff477e?style=for-the-badge&labelColor=0c0d10" alt="Latest Release v1.0.0" /></a>
+  <a href="https://github.com/Wired-Lain/Wired-Downloader/releases"><img src="https://img.shields.io/github/downloads/Wired-Lain/Wired-Downloader/total?style=for-the-badge&label=Downloads&labelColor=0c0d10&color=ff9248&cacheSeconds=300" alt="Total Downloads" /></a>
   <img src="https://img.shields.io/badge/Platform-Windows-ff6b6b?style=for-the-badge&logo=windows&logoColor=white&labelColor=0c0d10" alt="Platform Windows" />
   <img src="https://img.shields.io/badge/Engine-yt--dlp_%2B_FFmpeg-ff9248?style=for-the-badge&labelColor=0c0d10" alt="Engine yt-dlp + FFmpeg" />
   <img src="https://img.shields.io/badge/Themes-15_Light_%26_Dark-ff477e?style=for-the-badge&labelColor=0c0d10" alt="15 Light & Dark Themes" />
-  <img src="https://img.shields.io/badge/Built_With-Electron-ff6b6b?style=for-the-badge&logo=electron&logoColor=white&labelColor=0c0d10" alt="Built with Electron" />
 
   <br /><br />
 
@@ -16,10 +16,9 @@
 
   <br />
 
-  <a href="#quick-start"><img src="https://img.shields.io/badge/Get_Started-Quick_Start-ff477e?style=for-the-badge&labelColor=0c0d10" alt="Get Started" /></a>
+  <a href="https://github.com/Wired-Lain/Wired-Downloader/releases/latest/download/Wired-Downloader-Setup.exe"><img src="https://img.shields.io/badge/Windows-.exe-ff477e?style=for-the-badge&logo=windows&logoColor=white&labelColor=0c0d10" alt="Download for Windows (.exe)" /></a>
+  <a href="https://github.com/Wired-Lain/Wired-Downloader/releases"><img src="https://img.shields.io/badge/Releases-Changelog-ff9248?style=for-the-badge&logo=github&logoColor=white&labelColor=0c0d10" alt="Releases & Changelog" /></a>
   <a href="#features"><img src="https://img.shields.io/badge/Explore-Features-ff6b6b?style=for-the-badge&labelColor=0c0d10" alt="Features" /></a>
-  <a href="#themes"><img src="https://img.shields.io/badge/Appearance-15_Themes-ff9248?style=for-the-badge&labelColor=0c0d10" alt="15 Themes" /></a>
-  <a href="#build-installer"><img src="https://img.shields.io/badge/Package-Windows_.exe-ff477e?style=for-the-badge&labelColor=0c0d10" alt="Build Windows Installer" /></a>
 
   <br /><br />
 
@@ -28,23 +27,16 @@
 
 <br />
 
-# Quick Start
+# Download
 
-```bash
-git clone https://github.com/Wired-Lain/Wired-Downloader.git
-cd Wired-Downloader
-npm install
-npm start
-```
+| Platform | Architecture | Installer |
+| --- | --- | --- |
+| **Windows 10 / 11** | 64-bit | [**`Wired-Downloader-Setup.exe`**](https://github.com/Wired-Lain/Wired-Downloader/releases/latest/download/Wired-Downloader-Setup.exe) |
 
-| Command | Description |
-| --- | --- |
-| `npm start` | Launch **Wired Downloader** locally with Electron |
-| `npm test` | Run core unit tests (`node --test tests/core.test.js`) |
-| `npm run dist` | Package a Windows NSIS installer at `dist/Wired-Downloader-Setup.exe` |
+Run the `.exe` installer to set up **Wired Downloader** with an optional Desktop shortcut.
 
 > [!NOTE]
-> **Zero-hassle engines:** Wired Downloader automatically detects `bin/yt-dlp.exe`, `ffmpeg/bin/ffmpeg.exe`, or system `PATH` installs. If either binary is missing—or when you want to update to the latest `yt-dlp`—use the one-click downloader inside **Settings**.
+> **Ready out of the box:** `yt-dlp` and `FFmpeg` (`ffmpeg.exe` + `ffprobe.exe`) are bundled right inside the Windows installer—no manual setup required. You can update `yt-dlp` or reinstall `FFmpeg` anytime with one click inside **Settings**.
 
 <br />
 
@@ -94,8 +86,6 @@ Matches the **Wired Music** color ecosystem out of the box—**Wired Neon** (def
 
 <br />
 
-<a id="build-installer"></a>
-
 # Supported Formats
 
 | Mode | Formats / Codecs | Containers |
@@ -104,24 +94,33 @@ Matches the **Wired Music** color ecosystem out of the box—**Wired Neon** (def
 | **Audio Only** | MP3, AAC (M4A), Opus, FLAC (Lossless), WAV (PCM), Vorbis (OGG) | `mp3`, `m4a`, `opus`, `flac`, `wav`, `ogg` |
 | **Video Only** | Auto, H.264 / AVC, VP9, AV1 (up to 8K 60fps HDR) | `MP4`, `MKV`, `WebM` |
 
-## Build Installer
+<br />
+
+# Build from Source
 
 ```bash
-npm run dist
+git clone https://github.com/Wired-Lain/Wired-Downloader.git
+cd Wired-Downloader
+npm install
+npm start
 ```
 
-The installer is output to `dist/Wired-Downloader-Setup.exe` and automatically bundles `bin/` and `ffmpeg/bin/` when present locally.
+| Command | Description |
+| --- | --- |
+| `npm start` | Launch **Wired Downloader** locally with Electron |
+| `npm test` | Run core unit tests (`node --test tests/core.test.js`) |
+| `npm run dist` | Package a Windows NSIS installer at `dist/Wired-Downloader-Setup.exe` |
 
 <br />
 
 <div align="center">
-  <a href="#quick-start">Quick Start</a>
+  <a href="#download">Download</a>
   &nbsp;•&nbsp;
   <a href="#features">Features</a>
   &nbsp;•&nbsp;
   <a href="#themes">Themes</a>
   &nbsp;•&nbsp;
-  <a href="#build-installer">Build Installer</a>
+  <a href="#build-from-source">Build from Source</a>
   &nbsp;•&nbsp;
   <a href="#top">Back to Top</a>
 </div>

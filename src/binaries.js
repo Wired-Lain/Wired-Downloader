@@ -53,12 +53,12 @@ function parseFfmpegVersion(line) {
 async function resolveYtdlp(appBaseDir, userDataPath) {
   const exeName = process.platform === 'win32' ? 'yt-dlp.exe' : 'yt-dlp';
   const candidates = [];
+  if (userDataPath) {
+    candidates.push(path.join(userDataPath, 'bin', exeName));
+  }
   for (const base of getResourceBaseDirs(appBaseDir)) {
     candidates.push(path.join(base, 'bin', exeName));
     candidates.push(path.join(base, exeName));
-  }
-  if (userDataPath) {
-    candidates.push(path.join(userDataPath, 'bin', exeName));
   }
 
   for (const candidate of candidates) {
@@ -72,14 +72,14 @@ async function resolveYtdlp(appBaseDir, userDataPath) {
 async function resolveFfmpeg(appBaseDir, userDataPath) {
   const exeName = process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg';
   const candidates = [];
+  if (userDataPath) {
+    candidates.push(path.join(userDataPath, 'ffmpeg', 'bin', exeName));
+    candidates.push(path.join(userDataPath, 'ffmpeg', exeName));
+  }
   for (const base of getResourceBaseDirs(appBaseDir)) {
     candidates.push(path.join(base, 'ffmpeg', 'bin', exeName));
     candidates.push(path.join(base, 'ffmpeg', exeName));
     candidates.push(path.join(base, 'ffmpeg-master-latest-win64-gpl', 'bin', exeName));
-  }
-  if (userDataPath) {
-    candidates.push(path.join(userDataPath, 'ffmpeg', 'bin', exeName));
-    candidates.push(path.join(userDataPath, 'ffmpeg', exeName));
   }
 
   for (const candidate of candidates) {
