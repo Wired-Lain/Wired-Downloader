@@ -104,13 +104,6 @@ cd Wired-Downloader
 npm install
 npm start
 ```
-
-| Command | Description |
-| --- | --- |
-| `npm start` | Launch **Wired Downloader** locally with Electron |
-| `npm test` | Run core unit tests (`node --test tests/core.test.js`) |
-| `npm run dist` | Package a Windows NSIS installer at `dist/Wired-Downloader-Setup.exe` |
-
 <br />
 
 <div align="center">
