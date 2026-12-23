@@ -103,6 +103,7 @@ button:disabled {
 .wd-tb-left {
   display: flex;
   align-items: center;
+  justify-self: start;
   min-width: 0;
 }
 
@@ -217,8 +218,8 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  justify-self: end;
   gap: 3px;
-  -webkit-app-region: no-drag;
 }
 
 .wd-tb-btn {
@@ -233,6 +234,7 @@ button:disabled {
   border: 1px solid transparent;
   background: transparent;
   color: var(--wd-text-muted);
+  -webkit-app-region: no-drag;
   transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
 }
 
