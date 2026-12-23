@@ -277,3 +277,56 @@ test('store persists settings and download history', () => {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+test('updater compares versions, selects platform assets, and validates installers', () => {
+  const {
+    compareVersions,
+    selectReleaseAsset,
+    selectLatestReleaseForPlatform,
+    isValidInstallerFile,
+  } = require('../src/updater');
+
+  assert.equal(compareVersions('1.1.0', '1.0.0'), 1);
+  assert.equal(compareVersions('v1.0.0', '1.0.0'), 0);
+  assert.equal(compareVersions('1.0.0', '1.2.3'), -1);
+
+  const winAssets = [
+    { name: 'Wired-Downloader-Setup.exe.blockmap', size: 1000 },
+    { name: 'Wired-Downloader-uninstaller.exe', size: 200000 },
+    { name: 'Wired-Downloader-Setup.exe', size: 225000000 },
+  ];
+  assert.equal(selectReleaseAsset(winAssets, 'win32', 'x64')?.name, 'Wired-Downloader-Setup.exe');
+
+  const macAssets = [
+    { name: 'Wired-Downloader-mac-x64.dmg', size: 200000000 },
+    { name: 'Wired-Downloader-mac-arm64.dmg', size: 200000000 },
+  ];
+  assert.equal(selectReleaseAsset(macAssets, 'darwin', 'arm64')?.name, 'Wired-Downloader-mac-arm64.dmg');
+  assert.equal(selectReleaseAsset(macAssets, 'darwin', 'x64')?.name, 'Wired-Downloader-mac-x64.dmg');
+
+  const releases = [
+    { tag_name: 'v2.0.0', draft: true, prerelease: false, assets: winAssets },
+    { tag_name: 'v1.5.0-beta', draft: false, prerelease: true, assets: winAssets },
+    { tag_name: 'v1.3.0-mac', draft: false, prerelease: false, assets: macAssets },
+    { tag_name: 'v1.1.0', draft: false, prerelease: false, assets: winAssets },
+    { tag_name: 'v1.0.0', draft: false, prerelease: false, assets: winAssets },
+  ];
+  const latestWin = selectLatestReleaseForPlatform(releases, 'win32', 'x64');
+  assert.equal(latestWin?.version, '1.1.0');
+
+  const tmp = makeTempDir('wd-upd-');
+  try {
+    const validExe = path.join(tmp, 'setup.exe');
+    const buf = Buffer.alloc(1024 * 1024 + 16);
+    buf[0] = 0x4d;
+    buf[1] = 0x5a;
+    fs.writeFileSync(validExe, buf);
+    assert.equal(isValidInstallerFile(validExe, 'win32'), true);
+
+    const badExe = path.join(tmp, 'bad.exe');
+    fs.writeFileSync(badExe, Buffer.from('not an exe'));
+    assert.equal(isValidInstallerFile(badExe, 'win32'), false);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});

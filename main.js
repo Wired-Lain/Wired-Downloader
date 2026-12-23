@@ -33,6 +33,7 @@ const {
 } = require('./src/binaries');
 const { DownloadManager } = require('./src/downloadManager');
 const { isValidMediaUrl } = require('./src/formatParser');
+const { AppUpdater, GITHUB_REPO_URL } = require('./src/updater');
 
 const IS_MAC = process.platform === 'darwin';
 const APP_ICON_PATH = path.join(__dirname, 'assets', IS_MAC ? 'icon-mac.png' : 'icon.ico');
@@ -49,6 +50,7 @@ let mainWindow = null;
 let themeStore = null;
 let settings = null;
 let downloadManager = null;
+let appUpdater = null;
 let logoDataUrl = '';
 
 function loadLogoDataUrl() {
@@ -349,6 +351,33 @@ function registerIpc() {
   ipcMain.handle('downloads:remove', (_evt, id) => downloadManager.removeJob(id));
   ipcMain.handle('downloads:clear-completed', () => downloadManager.clearCompleted());
   ipcMain.handle('downloads:retry-failed', () => downloadManager.retryFailed());
+
+  // App Auto-Updater
+  ipcMain.handle('updater:get-status', () =>
+    appUpdater ? appUpdater.getStatus() : null
+  );
+  ipcMain.handle('updater:check', () =>
+    appUpdater ? appUpdater.checkForUpdates({ silent: false }) : null
+  );
+  ipcMain.handle('updater:download', () =>
+    appUpdater ? appUpdater.downloadUpdate() : null
+  );
+  ipcMain.handle('updater:install', () =>
+    appUpdater
+      ? appUpdater.installUpdate(() => {
+          if (downloadManager) downloadManager.shutdown();
+          setTimeout(() => app.quit(), 500);
+        })
+      : null
+  );
+  ipcMain.handle('updater:open-release', (_evt, url) => {
+    const target =
+      typeof url === 'string' && url.startsWith('https://github.com/')
+        ? url
+        : `${GITHUB_REPO_URL}/releases`;
+    shell.openExternal(target);
+    return { ok: true };
+  });
 }
 
 app.whenReady().then(() => {
@@ -387,8 +416,26 @@ app.whenReady().then(() => {
     }
   });
 
+  appUpdater = new AppUpdater(app.getVersion(), {
+    onStatusChange: (status) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('updater:status-updated', status);
+      }
+    },
+  });
+
   registerIpc();
   createWindow();
+
+  const startupUpdateTimer = setTimeout(() => {
+    if (appUpdater) appUpdater.checkForUpdates({ silent: true });
+  }, 6000);
+  if (typeof startupUpdateTimer.unref === 'function') startupUpdateTimer.unref();
+
+  const periodicUpdateTimer = setInterval(() => {
+    if (appUpdater) appUpdater.checkForUpdates({ silent: true });
+  }, 4 * 60 * 60 * 1000);
+  if (typeof periodicUpdateTimer.unref === 'function') periodicUpdateTimer.unref();
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

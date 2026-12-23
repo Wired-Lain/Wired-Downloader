@@ -67,4 +67,12 @@ contextBridge.exposeInMainWorld('wiredApi', {
     retryFailed: () => ipcRenderer.invoke('downloads:retry-failed'),
     onUpdated: (cb) => subscribe('downloads:updated', cb),
   },
+  updater: {
+    getStatus: () => ipcRenderer.invoke('updater:get-status'),
+    check: () => ipcRenderer.invoke('updater:check'),
+    download: () => ipcRenderer.invoke('updater:download'),
+    install: () => ipcRenderer.invoke('updater:install'),
+    openRelease: (url) => ipcRenderer.invoke('updater:open-release', url),
+    onStatusUpdated: (cb) => subscribe('updater:status-updated', cb),
+  },
 });

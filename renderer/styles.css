@@ -1463,3 +1463,91 @@ button:disabled {
   font-size: 15px;
   margin-bottom: 4px;
 }
+
+/* === App Auto-Updater === */
+.wd-update-release-box {
+  margin-top: 12px;
+  padding: 13px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--wd-border-accent);
+  background: var(--wd-input-bg);
+}
+
+.wd-update-release-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.wd-update-notes {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--wd-border);
+  font-size: 12px;
+  color: var(--wd-text-muted);
+  white-space: pre-wrap;
+  max-height: 150px;
+  overflow-y: auto;
+  line-height: 1.5;
+}
+
+#wd-update-popup-root {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 1900;
+  pointer-events: none;
+}
+
+.wd-update-popup {
+  pointer-events: auto;
+  width: 340px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--wd-surface-solid);
+  border: 1px solid var(--wd-border-accent);
+  box-shadow: var(--wd-shadow-pop);
+  animation: wd-toast-in 0.2s ease;
+}
+
+.wd-update-popup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.wd-update-popup-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.wd-update-popup-logo {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.wd-update-popup-title {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.wd-update-popup-msg {
+  font-size: 12.5px;
+  color: var(--wd-text-muted);
+  line-height: 1.4;
+}
+
+.wd-update-popup-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}

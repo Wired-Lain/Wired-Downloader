@@ -78,7 +78,44 @@
     showAdvanced: false,
     playlistSearch: '',
     playlistSelected: new Set(),
+    updater: {
+      currentVersion: '1.0.0',
+      status: 'idle',
+      latestVersion: '',
+      releaseName: '',
+      releaseNotes: '',
+      releaseUrl: 'https://github.com/Wired-Lain/Wired-Downloader/releases',
+      downloadUrl: '',
+      assetName: '',
+      assetSize: 0,
+      downloadProgress: 0,
+      downloadedPath: '',
+      lastCheckedAt: null,
+      error: '',
+    },
+    popupHiddenForDownload: false,
   };
+
+  const DISMISSED_UPDATE_KEY = 'wd_dismissed_update_version';
+
+  function getDismissedUpdateVersion() {
+    try {
+      return typeof localStorage !== 'undefined'
+        ? String(localStorage.getItem(DISMISSED_UPDATE_KEY) || '')
+        : '';
+    } catch (_e) {
+      return '';
+    }
+  }
+
+  function dismissUpdateVersion(ver) {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(DISMISSED_UPDATE_KEY, String(ver || ''));
+      }
+    } catch (_e) {}
+    renderUpdatePopup();
+  }
 
   // --- Safe DOM Helper ---
   function appendChildSafe(parent, child) {
@@ -247,8 +284,10 @@
 
     const warnDot = document.getElementById('wd-settings-warn-dot');
     if (warnDot) {
-      const allReady = state.engines.ytdlp.ready && state.engines.ffmpeg.ready;
-      warnDot.hidden = allReady;
+      const enginesMissing = !(state.engines.ytdlp.ready && state.engines.ffmpeg.ready);
+      const hasUpdate =
+        state.updater.status === 'available' || state.updater.status === 'ready';
+      warnDot.hidden = !(enginesMissing || hasUpdate);
     }
 
     document.querySelectorAll('[data-view]').forEach((btn) => {
@@ -260,6 +299,7 @@
     state.activeView = view;
     updateChrome();
     renderView();
+    renderUpdatePopup();
   }
 
   function computeFormatSummary() {
@@ -1797,6 +1837,255 @@
     return nodes;
   }
 
+  function renderUpdatePopup() {
+    const root = document.getElementById('wd-update-popup-root');
+    if (!root) return;
+
+    const u = state.updater || {};
+    const ver = u.latestVersion ? String(u.latestVersion) : '';
+    const status = u.status || 'idle';
+
+    const shouldShowAvailable = status === 'available' && ver && getDismissedUpdateVersion() !== ver;
+    const shouldShowDownloading = status === 'downloading' && ver && !state.popupHiddenForDownload;
+    const shouldShowReady = status === 'ready' && ver && getDismissedUpdateVersion() !== ver;
+
+    if (
+      state.activeView === 'settings' ||
+      !ver ||
+      (!shouldShowAvailable && !shouldShowDownloading && !shouldShowReady)
+    ) {
+      root.replaceChildren();
+      return;
+    }
+
+    let titleText = 'New Update Available';
+    let msgText = `Wired Downloader v${ver} is out! Would you like to update now?`;
+    let progressNode = null;
+    let actionButtons = [];
+    let onDismiss = () => dismissUpdateVersion(ver);
+
+    if (shouldShowAvailable) {
+      actionButtons = [
+        el('button', {
+          type: 'button',
+          className: 'wd-btn wd-btn-primary wd-btn-sm',
+          textContent: 'Update Now',
+          onClick: () => {
+            state.popupHiddenForDownload = false;
+            api.updater.download().catch(() => {});
+          },
+        }),
+        el('button', {
+          type: 'button',
+          className: 'wd-btn wd-btn-sm wd-btn-ghost',
+          textContent: 'Not Now',
+          onClick: onDismiss,
+        }),
+      ];
+    } else if (shouldShowDownloading) {
+      const pct = Math.max(0, Math.min(100, Math.round(u.downloadProgress || 0)));
+      titleText = 'Downloading Update';
+      msgText = `Downloading Wired Downloader v${ver}... ${pct}%`;
+      onDismiss = () => {
+        state.popupHiddenForDownload = true;
+        renderUpdatePopup();
+      };
+      progressNode = el('div', { className: 'wd-progress-track', style: { marginTop: '10px' } }, [
+        el('div', { className: 'wd-progress-fill', style: { width: `${pct}%` } }),
+      ]);
+      actionButtons = [
+        el('button', {
+          type: 'button',
+          className: 'wd-btn wd-btn-primary wd-btn-sm',
+          textContent: 'Downloading...',
+          disabled: true,
+        }),
+        el('button', {
+          type: 'button',
+          className: 'wd-btn wd-btn-sm wd-btn-ghost',
+          textContent: 'Hide',
+          onClick: onDismiss,
+        }),
+      ];
+    } else if (shouldShowReady) {
+      const isMac = state.appInfo.platform === 'darwin';
+      titleText = 'Update Ready';
+      msgText = isMac
+        ? `Wired Downloader v${ver} is downloaded. Open the .dmg installer now?`
+        : `Wired Downloader v${ver} is ready. Restart now to install?`;
+      actionButtons = [
+        el('button', {
+          type: 'button',
+          className: 'wd-btn wd-btn-primary wd-btn-sm',
+          textContent: isMac ? 'Open Installer' : 'Restart & Install',
+          onClick: async () => {
+            const res = await api.updater.install().catch(() => null);
+            if (res && !res.ok && res.error) showToast(res.error, true);
+          },
+        }),
+        el('button', {
+          type: 'button',
+          className: 'wd-btn wd-btn-sm wd-btn-ghost',
+          textContent: 'Later',
+          onClick: onDismiss,
+        }),
+      ];
+    }
+
+    const card = el('div', { className: 'wd-update-popup', role: 'dialog', 'aria-label': titleText }, [
+      el('div', { className: 'wd-update-popup-header' }, [
+        el('div', { className: 'wd-update-popup-title-wrap' }, [
+          state.appInfo.logoDataUrl
+            ? el('img', { className: 'wd-update-popup-logo', src: state.appInfo.logoDataUrl, alt: 'Wired Downloader' })
+            : null,
+          el('span', { className: 'wd-update-popup-title', textContent: titleText }),
+          el('span', { className: 'wd-pill accent', textContent: `v${ver}` }),
+        ]),
+        el('button', {
+          type: 'button',
+          className: 'wd-btn wd-btn-sm wd-btn-ghost wd-btn-icon',
+          textContent: '×',
+          title: 'Dismiss',
+          onClick: onDismiss,
+        }),
+      ]),
+      el('div', { className: 'wd-update-popup-msg', textContent: msgText }),
+      progressNode,
+      el('div', { className: 'wd-update-popup-actions' }, actionButtons),
+    ]);
+
+    root.replaceChildren(card);
+  }
+
+  function buildUpdatesCard() {
+    const u = state.updater || {};
+    let pillClass = '';
+    let badgeText = 'Ready to check for updates';
+    if (u.status === 'checking') {
+      pillClass = 'warn';
+      badgeText = 'Checking GitHub Releases...';
+    } else if (u.status === 'up-to-date') {
+      pillClass = 'ok';
+      badgeText = `Up to date (v${u.currentVersion || state.appInfo.version})`;
+    } else if (u.status === 'available') {
+      pillClass = 'accent';
+      badgeText = `Update available: v${u.latestVersion}`;
+    } else if (u.status === 'downloading') {
+      pillClass = 'accent';
+      badgeText = `Downloading... ${u.downloadProgress || 0}%`;
+    } else if (u.status === 'ready') {
+      pillClass = 'ok';
+      badgeText = `v${u.latestVersion} ready to install`;
+    } else if (u.status === 'error') {
+      pillClass = 'danger';
+      badgeText = 'Update Check Error';
+    }
+
+    const children = [
+      el('div', { className: 'wd-card-title' }, [
+        el('span', { textContent: 'App Updates' }),
+        el('span', { className: `wd-pill ${pillClass}`, textContent: badgeText }),
+      ]),
+      el('div', { className: 'wd-toggle-row', style: { paddingTop: '0' } }, [
+        el('div', {}, [
+          el('div', { className: 'wd-toggle-title', textContent: `Wired Downloader v${u.currentVersion || state.appInfo.version}` }),
+          el('div', { className: 'wd-toggle-sub', textContent: 'Checks GitHub Releases automatically on launch and every 4 hours.' }),
+        ]),
+        el('div', { className: 'wd-header-actions' }, [
+          el('button', {
+            type: 'button',
+            className: 'wd-btn wd-btn-sm',
+            disabled: u.status === 'checking' || u.status === 'downloading',
+            textContent: u.status === 'checking' ? 'Checking...' : 'Check for Updates',
+            onClick: async () => {
+              const next = await api.updater.check();
+              if (next) state.updater = next;
+              updateChrome();
+              renderUpdatePopup();
+              renderView();
+            },
+          }),
+          el('button', {
+            type: 'button',
+            className: 'wd-btn wd-btn-sm wd-btn-ghost',
+            textContent: 'View on GitHub',
+            onClick: () => void api.updater.openRelease(u.releaseUrl),
+          }),
+        ]),
+      ]),
+    ];
+
+    if (u.error) {
+      children.push(el('div', { className: 'wd-error-banner', textContent: u.error }));
+    }
+
+    if (u.status === 'available' || u.status === 'downloading' || u.status === 'ready') {
+      const sizeMb = u.assetSize > 0 ? ` • ${(u.assetSize / (1024 * 1024)).toFixed(1)} MB` : '';
+      const isMac = state.appInfo.platform === 'darwin';
+      const actionBtn =
+        u.status === 'ready'
+          ? el('button', {
+              type: 'button',
+              className: 'wd-btn wd-btn-primary wd-btn-sm',
+              textContent: isMac ? 'Open .dmg Installer' : 'Install & Restart',
+              onClick: async () => {
+                const res = await api.updater.install();
+                if (res && !res.ok && res.error) showToast(res.error, true);
+              },
+            })
+          : u.status === 'downloading'
+            ? el('button', {
+                type: 'button',
+                className: 'wd-btn wd-btn-primary wd-btn-sm',
+                disabled: true,
+                textContent: `Downloading (${u.downloadProgress || 0}%)...`,
+              })
+            : u.downloadUrl
+              ? el('button', {
+                  type: 'button',
+                  className: 'wd-btn wd-btn-primary wd-btn-sm',
+                  textContent: `Download Update${sizeMb}`,
+                  onClick: async () => {
+                    state.popupHiddenForDownload = false;
+                    const next = await api.updater.download();
+                    if (next) state.updater = next;
+                    updateChrome();
+                    renderUpdatePopup();
+                    renderView();
+                  },
+                })
+              : el('button', {
+                  type: 'button',
+                  className: 'wd-btn wd-btn-primary wd-btn-sm',
+                  textContent: 'Open Release Page',
+                  onClick: () => void api.updater.openRelease(u.releaseUrl),
+                });
+
+      children.push(
+        el('div', { className: 'wd-update-release-box' }, [
+          el('div', { className: 'wd-update-release-head' }, [
+            el('div', {}, [
+              el('div', { className: 'wd-toggle-title', textContent: u.releaseName || `Wired Downloader v${u.latestVersion}` }),
+              el('div', {
+                className: 'wd-toggle-sub',
+                textContent: u.assetName ? `Installer: ${u.assetName}${sizeMb}` : 'New release published on GitHub',
+              }),
+            ]),
+            actionBtn,
+          ]),
+          u.status === 'downloading'
+            ? el('div', { className: 'wd-progress-track', style: { marginTop: '10px' } }, [
+                el('div', { className: 'wd-progress-fill', style: { width: `${u.downloadProgress || 0}%` } }),
+              ])
+            : null,
+          u.releaseNotes ? el('div', { className: 'wd-update-notes', textContent: u.releaseNotes }) : null,
+        ])
+      );
+    }
+
+    return el('div', { className: 'wd-card' }, children);
+  }
+
   function renderSettingsView() {
     const s = state.settings;
     if (!s) return [];
@@ -1814,9 +2103,10 @@
       el('div', { className: 'wd-page-header' }, [
         el('div', {}, [
           el('h1', { className: 'wd-page-title', textContent: 'Settings' }),
-          el('p', { className: 'wd-page-sub', textContent: `Wired Downloader v${state.appInfo.version} • Engines and download defaults.` }),
+          el('p', { className: 'wd-page-sub', textContent: `Wired Downloader v${state.appInfo.version} • Updates, engines, and download defaults.` }),
         ]),
       ]),
+      buildUpdatesCard(),
       el('div', { className: 'wd-card' }, [
         el('div', { className: 'wd-card-title', textContent: 'Download Engines' }),
         el('div', { className: 'wd-engine-grid' }, [
@@ -2037,13 +2327,14 @@
   async function init() {
     wireStaticControls();
 
-    const [appInfo, themePayload, settings, engines, jobs, history] = await Promise.all([
+    const [appInfo, themePayload, settings, engines, jobs, history, updaterStatus] = await Promise.all([
       api.app.getInfo(),
       api.themes.getState(),
       api.settings.get(),
       api.engine.getStatus(),
       api.downloads.list(),
       api.history.list(),
+      api.updater ? api.updater.getStatus().catch(() => null) : Promise.resolve(null),
     ]);
 
     state.appInfo = appInfo;
@@ -2051,6 +2342,7 @@
     state.engines = engines;
     state.jobs = jobs;
     state.history = history;
+    if (updaterStatus) state.updater = updaterStatus;
 
     applyThemeCss(themePayload);
     syncConfigFromSettings(settings);
@@ -2083,8 +2375,19 @@
       if (maxBtn) maxBtn.title = ws.isMaximized ? 'Restore' : 'Maximize';
     });
 
+    if (api.updater && typeof api.updater.onStatusUpdated === 'function') {
+      api.updater.onStatusUpdated((status) => {
+        if (!status) return;
+        state.updater = status;
+        updateChrome();
+        renderUpdatePopup();
+        if (state.activeView === 'settings') renderView();
+      });
+    }
+
     updateChrome();
     renderView();
+    renderUpdatePopup();
   }
 
   document.addEventListener('DOMContentLoaded', () => {

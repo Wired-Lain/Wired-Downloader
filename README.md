@@ -4,7 +4,7 @@
 
   <br /><br />
 
-  <a href="https://github.com/Wired-Lain/Wired-Downloader/releases/latest"><img src="https://img.shields.io/badge/Release-v1.0.0-ff477e?style=for-the-badge&labelColor=0c0d10" alt="Latest Release v1.0.0" /></a>
+  <a href="https://github.com/Wired-Lain/Wired-Downloader/releases/latest"><img src="https://img.shields.io/badge/Release-v1.1.0-ff477e?style=for-the-badge&labelColor=0c0d10" alt="Latest Release v1.1.0" /></a>
   <a href="https://github.com/Wired-Lain/Wired-Downloader/releases"><img src="https://img.shields.io/github/downloads/Wired-Lain/Wired-Downloader/total?style=for-the-badge&label=Downloads&labelColor=0c0d10&color=ff9248&cacheSeconds=300" alt="Total Downloads" /></a>
   <img src="https://img.shields.io/badge/Platform-Windows-ff6b6b?style=for-the-badge&logo=windows&logoColor=white&labelColor=0c0d10" alt="Platform Windows" />
   <img src="https://img.shields.io/badge/Engine-yt--dlp_%2B_FFmpeg-ff9248?style=for-the-badge&labelColor=0c0d10" alt="Engine yt-dlp + FFmpeg" />
